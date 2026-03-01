@@ -412,7 +412,7 @@ class OracleHunter:
             try:
                 url = f"https://api.coinbase.com/v2/prices/{cb_symbol}/spot"
                 # Synchronous call inside async function (acceptable for this loop speed)
-                response = requests.get(url, timeout=5, verify=False)
+                response = requests.get(url, timeout=5)  # TLS verification enabled (default)
                 if response.status_code == 200:
                     data = response.json()
                     price = float(data['data']['amount'])
@@ -505,6 +505,7 @@ class OracleHunter:
                 threshold = data['threshold']
                 
                 # 5. Log the Pulse
+                # WARN: Verbose output leaks live strategy deltas. Disable in production.
                 print(f"[HUNTER:{symbol}] :: CEX: ${cex_price:.2f} | CHAIN: ${chain_price:.2f} ({source}) | DELTA: {delta*100:.3f}% | THRESHOLD: {threshold*100:.1f}%")
                 
                 # 5. Check Trigger

@@ -1,3 +1,12 @@
+"""
+NOTE: This file is a sanitized architectural reference.
+
+The full SwapExecutor class wrapper and modules.council_bridge dependency
+have been intentionally redacted for public release.
+
+This file is NOT runnable as-is. It documents execution logic structure
+only and omits operational infrastructure components.
+"""
 import os
 import json
 import time
@@ -63,6 +72,7 @@ for k in list(PRESEEDED_DECIMALS.keys()):
             
             if allowance < amount:
                 print(f"[EXECUTOR] :: APPROVING {token_address[:6]} for Router...")
+                # DESIGN: Max approval used for gas efficiency. Revoke manually if strategy is decommissioned.
                 tx = contract.functions.approve(checksum_spender, 2**256 - 1).build_transaction({
                     'from': self.account.address,
                     'gas': 100000,
@@ -169,13 +179,15 @@ for k in list(PRESEEDED_DECIMALS.keys()):
 
                     print(f"[EXECUTOR] :: ATTEMPT {attempt+1}/{max_retries} :: Gas Price: {current_gas_price / 1e9:.2f} Gwei")
 
+                    # NOTE: sqrtPriceLimitX96=0 disables AMM-side price cap.
+                    # Protection relies on amountOutMinimum only.
                     params = (
                         Web3.to_checksum_address(token_in),
                         Web3.to_checksum_address(token_out),
-                        fee, 
+                        fee,
                         self.account.address,
                         amount_in_raw,
-                        min_out, 
+                        min_out,
                         0
                     )
 
